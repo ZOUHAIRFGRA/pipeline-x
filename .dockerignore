@@ -1,0 +1,13 @@
+.git
+.gitignore
+.venv
+__pycache__
+*.py[cod]
+.pytest_cache
+data
+mlruns
+models
+*.csv
+*.log
+pipeline_run_output.txt
+
