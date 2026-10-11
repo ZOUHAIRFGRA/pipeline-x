@@ -1,20 +1,24 @@
 from __future__ import annotations
 
 import pandas as pd
-
-from src.cleaning.sanitizer import Sanitizer
-from src.config.settings import BEST_MODEL_PATH, SANITIZER_PATH, TARGET_COLUMN
-from src.training.trainer import train_models
-from src.validation.leakage import drop_leaky_features
 import joblib
 
+from src.cleaning.sanitizer import Sanitizer
+from src.config.settings import BEST_MODEL_PATH, SANITIZER_PATH, TARGET_COLUMN, CORRELATION_THRESHOLD
+from src.training.trainer import train_models
+from src.validation.leakage import drop_leaky_features
 
-def run_training_pipeline(df: pd.DataFrame) -> dict:
+
+def run_training_pipeline(df: pd.DataFrame, seed: int = 42) -> dict:
     """Run the complete preprocessing + validation + training workflow."""
     sanitizer = Sanitizer().fit(df)
     clean_df = sanitizer.transform(df)
-    filtered_df, dropped = drop_leaky_features(clean_df, TARGET_COLUMN)
-    result = train_models(filtered_df, TARGET_COLUMN)
+    filtered_df, dropped = drop_leaky_features(
+        clean_df,
+        TARGET_COLUMN,
+        corr_threshold=CORRELATION_THRESHOLD,
+    )
+    result = train_models(filtered_df, TARGET_COLUMN, seed=seed)
     result["dropped_features"] = dropped
 
     SANITIZER_PATH.parent.mkdir(parents=True, exist_ok=True)

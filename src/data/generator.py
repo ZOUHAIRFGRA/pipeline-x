@@ -1,19 +1,31 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Literal
 
 import numpy as np
 import pandas as pd
-from sklearn.datasets import fetch_california_housing
+from sklearn.datasets import fetch_california_housing, load_breast_cancer
 
 
-def generate_dirty_data(output_path: str | Path, seed: int = 42) -> pd.DataFrame:
-    """Generate a deterministic dirty dataset from California Housing."""
+DatasetName = Literal["california_housing", "breast_cancer"]
+
+
+def generate_dirty_data(
+    output_path: str | Path,
+    seed: int = 42,
+    dataset: DatasetName = "california_housing",
+) -> pd.DataFrame:
+    """Generate a deterministic dirty regression or classification dataset."""
     rng = np.random.default_rng(seed)
-    data = fetch_california_housing(as_frame=True)
-    df = data.frame.copy()
-    df["target"] = df["MedHouseVal"]
-    df = df.drop(columns=["MedHouseVal"])
+    if dataset == "california_housing":
+        source = fetch_california_housing(as_frame=True)
+        df = source.frame.rename(columns={"MedHouseVal": "target"})
+    elif dataset == "breast_cancer":
+        source = load_breast_cancer(as_frame=True)
+        df = source.frame.rename(columns={"target": "target"})
+    else:
+        raise ValueError(f"Unsupported dataset: {dataset}")
 
     numeric_cols = [c for c in df.select_dtypes(include=[np.number]).columns.tolist() if c != "target"]
     for col in numeric_cols:
