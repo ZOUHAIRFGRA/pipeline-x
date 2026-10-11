@@ -31,7 +31,7 @@ flowchart LR
     E --> F[MLflow tracking]
     E --> G[Model + sanitizer artifacts]
     G --> H[Dockerized FastAPI]
-    H --> I[/health and /predict]
+    H --> I[Health and prediction endpoints]
 ```
 
 The training path is:
