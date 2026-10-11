@@ -5,3 +5,5 @@ __pycache__/
 mlruns/
 models/
 *.csv
+*.log
+pipeline_run_output.txt
